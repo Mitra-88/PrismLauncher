@@ -36,7 +36,7 @@ jobs:
 
     steps:
       - name: Reset the rolling nightly release
-        if: github.event_name == 'workflow_dispatch'
+        if: github.event_name == 'workflow_dispatch' || github.event_name == 'push'
         env:
           GH_TOKEN: ${{ github.token }}
           # no checkout in this job, so gh cannot infer the repo from a git remote
@@ -157,7 +157,7 @@ jobs:
       ##
 
       - name: Upload nightly assets
-        if: github.event_name == 'workflow_dispatch'
+        if: github.event_name == 'workflow_dispatch' || github.event_name == 'push'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -168,5 +168,15 @@ jobs:
           cp PrismLauncher-Setup.exe "nightly-assets/PrismLauncher-Windows-MSVC-Setup-${short_sha}.exe"
 
           cd nightly-assets
-          sha256sum -- * > "SHA256SUMS-windows.txt"
           gh release upload nightly --clobber --repo "$GITHUB_REPOSITORY" *
+
+          # checksums go in the release body, not a separate asset
+          {
+            gh release view nightly --repo "$GITHUB_REPOSITORY" --json body --jq .body
+            echo ""
+            echo "### SHA-256"
+            echo '```'
+            sha256sum -- *
+            echo '```'
+          } > "$RUNNER_TEMP/nightly-notes.md"
+          gh release edit nightly --repo "$GITHUB_REPOSITORY" --notes-file "$RUNNER_TEMP/nightly-notes.md"
