@@ -8,6 +8,9 @@ concurrency:
 on:
   merge_group:
     types: [checks_requested]
+  push:
+    branches:
+      - develop
   pull_request:
   workflow_call:
     inputs:
