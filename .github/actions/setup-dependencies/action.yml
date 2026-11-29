@@ -34,6 +34,16 @@ runs:
         build-type: ${{ inputs.build-type }}
         vcvars-arch: ${{ inputs.vcvars-arch }}
 
+    # the windows-2022 image ships CMake 3.31; pin the version the build is tested with
+    - name: Install CMake
+      shell: bash
+      run: |
+        version="4.5.1"
+        curl -fsSL -o "$RUNNER_TEMP/cmake.zip" "https://github.com/Kitware/CMake/releases/download/v${version}/cmake-${version}-windows-x86_64.zip"
+        "/c/Program Files/7-Zip/7z.exe" x -y -o"$RUNNER_TEMP" "$RUNNER_TEMP/cmake.zip" > /dev/null
+        echo "$RUNNER_TEMP/cmake-${version}-windows-x86_64/bin" >> "$GITHUB_PATH"
+        "$RUNNER_TEMP/cmake-${version}-windows-x86_64/bin/cmake" --version
+
     # vcpkg's default files provider keys every package by its ABI hash, so restoring
     # an older cache can never serve mismatched binaries; the run-id key keeps the
     # entry rolling, every build restores the newest and saves back its additions

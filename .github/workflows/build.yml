@@ -23,7 +23,7 @@ permissions: {}
 
 env:
   # Latest stable Qt release, used on every platform
-  QT_VERSION: 6.12.0
+  QT_VERSION: 6.12.1
   # Release-only builds; debug builds are no longer produced in CI
   BUILD_TYPE: Release
 
