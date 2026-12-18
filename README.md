@@ -15,15 +15,15 @@
 ## Changes in this fork
 
 - Based on the latest **develop** branch changes, not the stable release.
-- **Nightly builds**: the rolling [nightly release](../../releases/tag/nightly) is rebuilt on demand from the Actions tab, or automatically after each daily upstream merge, uploading the Windows installers, portable build and checksums as soon as it finishes building.
+- **Nightly builds**: the rolling [nightly release](../../releases/tag/nightly) is rebuilt on every push to develop (including the daily upstream merge) and on demand from the Actions tab, attaching the Windows installer and portable build with SHA-256 checksums in the release notes as soon as it finishes building.
 - **Offline mode without a Microsoft account**: add an offline account with just a username and play, no Microsoft login needed anywhere, including downloading the game files.
 - **Automated daily sync with upstream**: upstream develop is merged automatically and pushed; on conflict the merge is aborted and a tracking issue is opened for a human or an AI agent to fix.
 - **Release builds only**: CI never produces Debug artifacts and never compiles tests.
 - **Windows only**: CI builds Windows MSVC x64 only. Linux, macOS, MinGW-w64 and all arm64 builds are dropped.
 - **x86-64-v3** on Windows, so builds need an AVX2-era CPU (roughly 2013 or newer).
 - **Compiler optimization and binary size flags**: whole program optimization and LTO, aggressive inlining, fast floating point, control flow guard, dead code elimination, hidden symbol visibility and stripped release binaries.
-- **Newest stable Qt**, currently **6.12.0**, pinned once.
-- **Runner images**: Windows Server 2022 with Visual Studio 2022, with every GitHub Action pinned to an exact commit sha.
+- **Newest stable Qt**, currently **6.12.1**, pinned once.
+- **Runner images**: Windows Server 2022 with Visual Studio 2022; the build workflow's GitHub Actions are pinned to exact commit shas.
 - **CI caching** for compiler output (sccache), vcpkg dependencies and Qt downloads.
 - Trimmed this README down to the essentials.
 
