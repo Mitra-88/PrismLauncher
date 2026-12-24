@@ -231,18 +231,6 @@ ModFilterWidget::ModFilterWidget(MinecraftInstance* instance, bool extended, con
     setHidden(true);
     loadVersionList();
     prepareBasicFilter();
-
-    m_filter->openSource = false;
-    if (m_instance) {
-        m_filter->hideInstalled = false;
-        m_filter->side = ModPlatform::SideType::NoSide;  // or "both"
-        auto def = m_instance->getPackProfile()->getComponentVersion("net.minecraft");
-        m_filter->versions.emplace_back(def);
-        m_ui->versions->setCheckedItems({ def });
-        m_ui->version->setCurrentIndex(m_ui->version->findText(def));
-    } else {
-        m_ui->hideInstalled->hide();
-    }
 }
 
 auto ModFilterWidget::getFilter() -> std::shared_ptr<Filter>

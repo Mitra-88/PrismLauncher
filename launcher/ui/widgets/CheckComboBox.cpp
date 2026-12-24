@@ -49,11 +49,16 @@ class CheckComboModel : public QIdentityProxyModel {
     virtual bool setData(const QModelIndex& index, const QVariant& value, int role = Qt::EditRole)
     {
         if (role == Qt::CheckStateRole) {
+            if (!index.isValid()) {
+                return false;
+            }
             auto txt = QIdentityProxyModel::data(index, Qt::DisplayRole).toString();
-            if (m_checked.contains(txt)) {
-                m_checked.removeOne(txt);
+            if (static_cast<Qt::CheckState>(value.toInt()) == Qt::Checked) {
+                if (!m_checked.contains(txt)) {
+                    m_checked.push_back(txt);
+                }
             } else {
-                m_checked.push_back(txt);
+                m_checked.removeAll(txt);
             }
             emit dataChanged(index, index);
             emit checkStateChanged();
@@ -62,6 +67,17 @@ class CheckComboModel : public QIdentityProxyModel {
         return QIdentityProxyModel::setData(index, value, role);
     }
     QStringList getChecked() { return m_checked; }
+    void setChecked(const QStringList& items)
+    {
+        if (m_checked == items) {
+            return;
+        }
+        m_checked = items;
+        if (rowCount() > 0) {
+            emit dataChanged(index(0, 0), index(rowCount() - 1, 0), { Qt::CheckStateRole });
+        }
+        emit checkStateChanged();
+    }
 
    signals:
     void checkStateChanged();
@@ -178,10 +194,17 @@ QStringList CheckComboBox::checkedItems() const
 
 void CheckComboBox::setCheckedItems(const QStringList& items)
 {
-    for (auto text : items) {
-        auto index = findText(text);
-        setItemCheckState(index, index != -1 ? Qt::Checked : Qt::Unchecked);
+    auto* checkModel = dynamic_cast<CheckComboModel*>(model());
+    if (!checkModel) {
+        return;
     }
+    QStringList present;
+    for (const auto& text : items) {
+        if (findText(text) != -1 && !present.contains(text)) {
+            present.push_back(text);
+        }
+    }
+    checkModel->setChecked(present);
 }
 
 void CheckComboBox::paintEvent(QPaintEvent*)
